@@ -1,13 +1,13 @@
 import jwt from 'jsonwebtoken';
-import user from '../Models/userModel.js';
+import User from '../models/userSchema.js';
 
 const isLogin = async (req, res, next) => {
     try{
-        const token = req.cookies.jwt;
+        const token = req.cookies.jwt || req.headers.authorization?.split(' ')[1];
         console.log(token);
 
         if(!token) {
-            return res.status(401).json({ message: 'Unauthorized access' });
+            return res.status(401).json({ message: 'Unauthorized access - No token provided' });
         }
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -16,7 +16,7 @@ const isLogin = async (req, res, next) => {
             return res.status(401).json({ message: 'Invalid token' });
         }
 
-        const user = User.findById(decoded.userid).select('-password');
+        const user = await User.findById(decoded.userId).select('-password');
         if(!user) {
             return res.status(404).json({ message: 'User not found' });
         }
@@ -34,4 +34,4 @@ const isLogin = async (req, res, next) => {
     }
 }
 
-export default isLogin;
+export default isLogin; 
